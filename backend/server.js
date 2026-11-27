@@ -500,6 +500,16 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function formatPublicReviewName(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) {
+    return parts[0] || "Pembeli terverifikasi";
+  }
+
+  const lastNameInitial = Array.from(parts[parts.length - 1])[0];
+  return `${parts[0]} ${lastNameInitial}.`;
+}
+
 function createEmailTransporter() {
   const port = Number(process.env.SMTP_PORT);
   if (
@@ -645,6 +655,14 @@ async function ensureOrdersTable() {
     )
   `);
   await pool.query(
+    `ALTER TABLE grit_issued_tickets
+     ADD COLUMN IF NOT EXISTS review_rating SMALLINT`
+  );
+  await pool.query(
+    `ALTER TABLE grit_issued_tickets
+     ADD COLUMN IF NOT EXISTS review_text TEXT`
+  );
+  await pool.query(
     "CREATE INDEX IF NOT EXISTS grit_issued_tickets_email_idx ON grit_issued_tickets(customer_email)"
   );
   console.log("Tabel orders siap digunakan.");
@@ -662,6 +680,125 @@ app.get("/api/health", (req, res) => {
     success: true,
     message: "Backend GRIT Boxing ID berhasil berjalan"
   });
+});
+
+app.get("/api/reviews", async (req, res) => {
+  if (!pool) {
+    return res.status(503).json({
+      success: false,
+      message: "Database belum dikonfigurasi."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT ticket_name, event_name, customer_name,
+              review_rating, review_text, created_at
+       FROM grit_issued_tickets
+       WHERE review_rating BETWEEN 1 AND 5
+         AND review_text IS NOT NULL
+         AND BTRIM(review_text) <> ''
+       ORDER BY created_at DESC
+       LIMIT 3`
+    );
+
+    res.set("Cache-Control", "no-store").json({
+      success: true,
+      data: result.rows.map(review => ({
+        ticketName: review.ticket_name,
+        eventName: review.event_name,
+        customerName: formatPublicReviewName(review.customer_name),
+        rating: review.review_rating,
+        text: review.review_text,
+        createdAt: review.created_at
+      }))
+    });
+  } catch (error) {
+    console.error("Gagal memuat ulasan tiket:", error);
+    res.status(500).json({
+      success: false,
+      message: "Gagal memuat ulasan."
+    });
+  }
+});
+
+app.post("/api/reviews", async (req, res) => {
+  if (!pool) {
+    return res.status(503).json({
+      success: false,
+      message: "Database belum dikonfigurasi."
+    });
+  }
+
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const ticketCode =
+    typeof body.ticketCode === "string"
+      ? body.ticketCode.trim().toUpperCase()
+      : "";
+  const email =
+    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const rating = body.rating;
+  const text = typeof body.text === "string" ? body.text.trim() : "";
+
+  if (
+    !ticketCode ||
+    ticketCode.length > 40 ||
+    !isValidEmail(email) ||
+    email.length > 254 ||
+    !Number.isInteger(rating) ||
+    rating < 1 ||
+    rating > 5 ||
+    text.length < 10 ||
+    text.length > 1000
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Periksa kembali kode tiket, email, rating, dan ulasan."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE grit_issued_tickets
+       SET review_rating = $1, review_text = $2
+       WHERE ticket_code = $3
+         AND LOWER(customer_email) = $4
+         AND (expires_at IS NULL OR expires_at > NOW())
+         AND review_rating IS NULL
+         AND review_text IS NULL
+       RETURNING ticket_name, event_name, customer_name,
+                 review_rating, review_text, created_at`,
+      [rating, text, ticketCode, email]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "Kode tiket dan email tidak cocok, tiket sudah kedaluwarsa, atau ulasan sudah pernah dikirim."
+      });
+    }
+
+    const review = result.rows[0];
+    res.status(201).json({
+      success: true,
+      message: "Terima kasih, ulasanmu berhasil dikirim.",
+      data: {
+        ticketName: review.ticket_name,
+        eventName: review.event_name,
+        customerName: formatPublicReviewName(review.customer_name),
+        rating: review.review_rating,
+        text: review.review_text,
+        createdAt: review.created_at
+      }
+    });
+  } catch (error) {
+    console.error("Gagal menyimpan ulasan tiket:", error);
+    res.status(500).json({
+      success: false,
+      message: "Gagal menyimpan ulasan. Silakan coba kembali."
+    });
+  }
 });
 
 app.get("/api/site-content", async (req, res) => {

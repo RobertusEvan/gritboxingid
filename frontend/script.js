@@ -405,6 +405,180 @@ async function loadEventSummary() {
   }
 }
 
+function formatReviewDate(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) {
+    return "Tanggal tidak tersedia";
+  }
+
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta"
+  }).format(date);
+}
+
+function renderReviews(reviews) {
+  const reviewList = document.querySelector("#reviewList");
+  if (!reviewList) {
+    return;
+  }
+
+  if (reviews.length === 0) {
+    reviewList.innerHTML =
+      '<p class="review-state">Belum ada ulasan. Jadilah yang pertama berbagi pengalaman.</p>';
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  reviews.slice(0, 3).forEach(review => {
+    const card = document.createElement("article");
+    card.className = "review-card";
+
+    const rating = Number(review.rating);
+    const stars = document.createElement("p");
+    stars.className = "review-card-rating";
+    stars.setAttribute("aria-label", `Rating ${rating} dari 5`);
+    stars.textContent = `${"★".repeat(rating)}${"☆".repeat(5 - rating)}`;
+
+    const text = document.createElement("blockquote");
+    text.textContent = review.text;
+
+    const footer = document.createElement("div");
+    footer.className = "review-card-footer";
+
+    const buyer = document.createElement("div");
+    buyer.className = "review-card-buyer";
+    const name = document.createElement("strong");
+    name.textContent = review.customerName;
+    const ticket = document.createElement("span");
+    ticket.textContent = `${review.ticketName} · ${review.eventName}`;
+    buyer.append(name, ticket);
+
+    const date = document.createElement("time");
+    date.className = "review-card-date";
+    date.dateTime = review.createdAt;
+    date.textContent = formatReviewDate(review.createdAt);
+
+    footer.append(buyer, date);
+    card.append(stars, text, footer);
+    fragment.append(card);
+  });
+
+  reviewList.replaceChildren(fragment);
+}
+
+async function loadReviews() {
+  const reviewList = document.querySelector("#reviewList");
+  if (!reviewList) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/api/reviews`);
+    if (!response.ok) {
+      throw new Error(`Server memberikan status ${response.status}`);
+    }
+
+    const result = await response.json();
+    if (!result.success || !Array.isArray(result.data)) {
+      throw new Error("Format data ulasan tidak sesuai.");
+    }
+
+    renderReviews(result.data);
+  } catch (error) {
+    console.error("Gagal memuat ulasan tiket:", error);
+    reviewList.innerHTML =
+      '<p class="review-state">Ulasan gagal dimuat. Muat ulang halaman untuk mencoba kembali.</p>';
+  }
+}
+
+const reviewForm = document.querySelector("#reviewForm");
+const reviewDialog = document.querySelector("#reviewDialog");
+const openReviewDialog = document.querySelector("#openReviewDialog");
+const closeReviewDialog = document.querySelector("#closeReviewDialog");
+
+if (reviewDialog && openReviewDialog && closeReviewDialog) {
+  openReviewDialog.addEventListener("click", () => {
+    const status = document.querySelector("#reviewFormStatus");
+    status.textContent = "";
+    status.classList.remove("is-success");
+    reviewDialog.showModal();
+    openReviewDialog.setAttribute("aria-expanded", "true");
+  });
+
+  closeReviewDialog.addEventListener("click", () => {
+    reviewDialog.close();
+  });
+
+  reviewDialog.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      reviewDialog.close();
+    }
+  });
+
+  reviewDialog.addEventListener("click", event => {
+    if (event.target === reviewDialog) {
+      reviewDialog.close();
+    }
+  });
+
+  reviewDialog.addEventListener("close", () => {
+    openReviewDialog.setAttribute("aria-expanded", "false");
+  });
+}
+
+if (reviewForm) {
+  reviewForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const submitButton = document.querySelector("#reviewSubmit");
+    const status = document.querySelector("#reviewFormStatus");
+    const formData = new FormData(reviewForm);
+    const payload = {
+      ticketCode: formData.get("ticketCode"),
+      email: formData.get("email"),
+      rating: Number(formData.get("rating")),
+      text: formData.get("text")
+    };
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Mengirim...";
+    status.classList.remove("is-success");
+    status.textContent = "";
+
+    try {
+      const response = await fetch(`${API_URL}/api/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      let result;
+      try {
+        result = await response.json();
+      } catch (error) {
+        throw new Error("Respons server tidak dapat dibaca.");
+      }
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Ulasan gagal dikirim.");
+      }
+
+      reviewForm.reset();
+      status.classList.add("is-success");
+      status.textContent = result.message;
+      await loadReviews();
+    } catch (error) {
+      console.error("Gagal mengirim ulasan tiket:", error);
+      status.textContent = error.message;
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Kirim ulasan";
+    }
+  });
+}
+
 /*
 |--------------------------------------------------------------------------
 | Mengambil kategori tiket dari backend
@@ -856,3 +1030,4 @@ async function loadSiteContent() {
 
 loadTicketCategories();
 loadSiteContent();
+loadReviews();

@@ -158,6 +158,70 @@
       </div>
     </section>
 
+    <section class="reviews-section section" id="reviews">
+      <div class="reviews-heading">
+        <p class="section-label">CERITA DARI RING</p>
+        <h2>Recent ticket reviews</h2>
+        <p>Ulasan terbaru dari pemegang tiket GRIT Boxing.</p>
+      </div>
+
+      <div class="review-list" id="reviewList" aria-live="polite">
+        <p class="review-state">Memuat ulasan...</p>
+      </div>
+
+      <div class="review-form-cta" aria-labelledby="reviewFormHeading">
+        <div class="review-form-heading">
+          <p class="section-label">SUDAH PUNYA TIKET?</p>
+          <h3 id="reviewFormHeading">Ceritakan pengalamanmu.</h3>
+          <p>Punya tiket GRIT Boxing? Bagikan pengalamanmu kepada komunitas.</p>
+        </div>
+        <button
+          class="btn review-open-button"
+          id="openReviewDialog"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="reviewDialog"
+          aria-expanded="false"
+        >Tulis ulasan</button>
+      </div>
+
+      <dialog class="review-dialog" id="reviewDialog" aria-labelledby="reviewDialogHeading">
+        <div class="dialog-card review-dialog-card">
+          <button class="close" id="closeReviewDialog" type="button" aria-label="Tutup form ulasan">×</button>
+          <p class="section-label">SUDAH PUNYA TIKET?</p>
+          <h2 id="reviewDialogHeading">Ceritakan pengalamanmu.</h2>
+          <p class="review-dialog-intro">Masukkan kode tiket dan email pemesan. Nama diambil dari tiket dan ditampilkan sebagai nama depan serta inisial.</p>
+          <form class="review-form" id="reviewForm">
+            <label>
+              Kode tiket
+              <input name="ticketCode" type="text" autocomplete="off" maxlength="40" placeholder="GRIT-XXXXXXXXXXXX" required>
+            </label>
+            <label>
+              Email pemesan
+              <input name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label>
+              Rating
+              <select name="rating" required>
+                <option value="" selected disabled>Pilih rating</option>
+                <option value="5">5 — Sangat puas</option>
+                <option value="4">4 — Puas</option>
+                <option value="3">3 — Cukup</option>
+                <option value="2">2 — Kurang puas</option>
+                <option value="1">1 — Tidak puas</option>
+              </select>
+            </label>
+            <label class="review-text-field">
+              Ulasan
+              <textarea name="text" rows="4" minlength="10" maxlength="1000" placeholder="Bagikan pengalamanmu di acara GRIT Boxing..." required></textarea>
+            </label>
+            <p class="review-form-status" id="reviewFormStatus" role="status" aria-live="polite"></p>
+            <button class="btn review-submit" id="reviewSubmit" type="submit">Kirim ulasan</button>
+          </form>
+        </div>
+      </dialog>
+    </section>
+
     <section class="gallery-section section" id="gallery">
       <div class="gallery-heading">
         <div>
