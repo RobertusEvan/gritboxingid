@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pilih dan beli tiket acara GRIT Boxing ID.">
+  <meta name="theme-color" content="#39151c">
+  <title>Tiket GRIT Boxing ID</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tickets.css">
+  <script src="theme.js"></script>
+</head>
+
+<body class="tickets-page">
+  <header class="site-header">
+    <a class="brand" href="index.html#home" aria-label="GRIT Boxing ID Beranda">
+      <strong>GRIT</strong>
+      <span>BOXING ID</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-menu" aria-label="Navigasi utama">
+      <a href="index.html#home">Beranda</a>
+      <a href="index.html#about">Tentang</a>
+      <a href="index.html#fights">Fight Card</a>
+      <a href="index.html#event">Detail Acara</a>
+      <a href="join.html">Gabung</a>
+      <a href="#contact">Kontak</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" aria-pressed="false">
+      <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☾</span>
+      <span data-theme-label>Gelap</span>
+    </button>
+    <a class="btn header-cta" href="index.html">Kembali</a>
+  </header>
+
+  <main class="ticket-page-main">
+    <section class="ticket-page-intro">
+      <a class="back-link" href="index.html">← Kembali ke beranda</a>
+      <p class="section-label">GRIT BOXING ID PRESENTS</p>
+      <h1>Amankan tempatmu<br><em>di dalam arena.</em></h1>
+      <p>Pilih tiket, lengkapi data, dan bersiap jadi bagian dari malam pertandingan.</p>
+      <div class="ticket-event-summary">
+        <strong id="ticketEventName">GRIT BOXING</strong>
+        <span id="ticketEventDate">Jadwal akan diumumkan</span>
+        <span id="ticketEventLocation">Lokasi akan diumumkan</span>
+      </div>
+    </section>
+
+    <section class="ticket-section">
+      <div class="ticket-inner">
+        <div class="ticket-heading">
+          <div>
+            <p class="section-label">PILIH KATEGORI</p>
+            <h2>Tiket masuk</h2>
+          </div>
+          <p>Pilih kategori tiket yang sesuai untuk menyaksikan pertandingan secara langsung.</p>
+        </div>
+
+        <p class="ticket-sales-notice" id="ticketSalesNotice" hidden></p>
+        <p class="payment-page-status" id="paymentPageStatus" aria-live="polite" hidden></p>
+
+        <div id="ticketCategories">
+          <div class="loading-state"><div class="spinner"></div><p>Memuat tiket...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ticket-faq-section" aria-labelledby="ticketFaqHeading">
+      <div class="ticket-faq-inner">
+        <div class="ticket-faq-heading">
+          <p class="section-label">BUTUH BANTUAN?</p>
+          <h2 id="ticketFaqHeading">Pertanyaan seputar tiket</h2>
+          <p>Informasi singkat untuk membantumu sebelum dan sesudah memesan tiket.</p>
+        </div>
+
+        <div class="ticket-faq-list">
+          <details class="ticket-faq-item">
+            <summary>Bagaimana cara membeli tiket?</summary>
+            <p>Pilih tiket yang tersedia, isi nama dan email pemesan, lalu lanjutkan pembayaran sesuai petunjuk yang muncul.</p>
+          </details>
+          <details class="ticket-faq-item">
+            <summary>Bagaimana cara menerima tiket setelah membayar?</summary>
+            <p>Kode tiket dikirim ke email setelah pembayaran berhasil dikonfirmasi. Simpan email tersebut untuk ditunjukkan saat kedatangan.</p>
+          </details>
+          <details class="ticket-faq-item">
+            <summary>Saya belum menerima email tiket. Apa yang harus dilakukan?</summary>
+            <p>Periksa folder Spam atau Promosi dan pastikan pembayaran sudah berhasil. Jika email masih belum ditemukan, hubungi tim GRIT dengan menyertakan email pemesanan dan bukti pembayaran.</p>
+          </details>
+          <details class="ticket-faq-item">
+            <summary>Di mana saya bisa melihat jadwal dan lokasi acara?</summary>
+            <p>Jadwal dan lokasi terbaru ditampilkan pada bagian informasi acara di halaman Beranda. Informasi tersebut dapat berubah; periksa kembali menjelang acara.</p>
+          </details>
+          <details class="ticket-faq-item">
+            <summary>Bagaimana jika ingin mengubah atau membatalkan pesanan?</summary>
+            <p>Ketentuan perubahan dan pembatalan dapat berbeda untuk setiap acara. Hubungi tim GRIT sebelum melakukan perubahan agar mendapat informasi yang sesuai.</p>
+          </details>
+        </div>
+
+        <p class="ticket-faq-contact">
+          Masih ada pertanyaan?
+          <a href="https://wa.me/6285183207150" target="_blank" rel="noopener noreferrer">Hubungi tim GRIT ↗</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="index.html#home"><strong>GRIT</strong><span>BOXING ID</span></a>
+        <p>Disiplin. Mental. Komunitas.<br>Lebih dari sekadar pertandingan.</p>
+      </div>
+      <div><h3>Gabung</h3><a href="join.html">Fighter, vendor, atau sponsor</a></div>
+      <div><h3>Kontak</h3><a href="mailto:idgritboxing@gmail.com">idgritboxing@gmail.com</a><a href="https://wa.me/6285183207150" target="_blank" rel="noopener noreferrer">WhatsApp +62 851-8320-7150</a></div>
+      <div><h3>Jelajahi</h3><a href="index.html">Beranda</a><a href="https://www.instagram.com/gritboxingid/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="admin.html">Admin dashboard</a></div>
+    </div>
+    <div class="footer-bottom"><span>© GRIT Boxing ID. All rights reserved.</span><a href="index.html">Kembali ke beranda ↑</a></div>
+  </footer>
+
+  <dialog id="checkoutDialog" aria-labelledby="checkoutTitle">
+    <form class="dialog-card" id="checkoutForm">
+      <button class="close" type="button" id="checkoutClose" aria-label="Tutup">×</button>
+      <p class="section-label" id="checkoutEventName">GRIT BOXING</p>
+      <h2 id="checkoutTitle">Data Pemesan</h2>
+      <div class="checkout-summary">
+        <strong id="checkoutTicketName"></strong>
+        <strong id="checkoutTicketPrice"></strong>
+      </div>
+      <input id="checkoutTicketId" type="hidden">
+      <label>Nama Lengkap<input id="checkoutName" name="name" autocomplete="name" required maxlength="100"></label>
+      <label>Email untuk menerima tiket<input id="checkoutEmail" name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>Nomor WhatsApp (opsional)<input id="checkoutPhone" name="phone" type="tel" autocomplete="tel" maxlength="20"></label>
+      <p class="form-note" id="checkoutStatus" aria-live="polite"></p>
+      <button class="btn btn-dark" id="checkoutSubmit" type="submit">Lanjutkan Pembayaran</button>
+      <small class="checkout-disclaimer">Kode tiket dikirim ke email setelah pembayaran berhasil dikonfirmasi.</small>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#39151c">
   <meta
     name="description"
     content="Dashboard admin GRIT Boxing untuk mengelola tiket."
@@ -11,6 +11,7 @@
   <title>Admin — GRIT Boxing</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin.css">
+  <script src="theme.js"></script>
 </head>
 
 <body class="admin-body">
@@ -19,6 +20,11 @@
       <strong>GRIT</strong>
       <span>BOXING ID</span>
     </a>
+
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" aria-pressed="false">
+      <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☾</span>
+      <span data-theme-label>Gelap</span>
+    </button>
 
     <a class="admin-back-link" href="index.html">
       <span aria-hidden="true">&larr;</span>

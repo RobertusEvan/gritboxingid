@@ -1,8 +1,46 @@
 .admin-body {
+  --ink: #241719;
+  --ink-soft: #321d21;
+  --paper: #fffafa;
+  --canvas: #fbf3f2;
+  --muted: #f5e9e7;
+  --line: #ead9d7;
+  --subtle: #79696a;
+  --accent: #f59a18;
+  --accent-dark: #d77b00;
+  --success: #176b43;
+  --danger: #8a302b;
+  --danger-bg: #f6e5e2;
+  --success-bg: #e3f2e9;
+  --shadow: 0 18px 50px rgba(24, 23, 21, 0.08);
+  color-scheme: light;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 86% 0, rgba(232, 72, 61, 0.07), transparent 30%),
+    radial-gradient(ellipse at 86% 0, rgba(245, 154, 24, 0.1), transparent 30%),
+    radial-gradient(ellipse at 8% 34%, rgba(119, 43, 52, 0.08), transparent 34%),
     var(--canvas);
+}
+
+html[data-theme="dark"] .admin-body {
+  --ink: #fffafa;
+  --ink-soft: #321d21;
+  --paper: #2e191e;
+  --canvas: #241519;
+  --muted: #3a2025;
+  --line: rgba(255, 250, 250, 0.12);
+  --subtle: rgba(255, 250, 250, 0.66);
+  --accent: #f59a18;
+  --accent-dark: #ffb13e;
+  --success: #8ed8ac;
+  --danger: #ffaaa0;
+  --danger-bg: #47252a;
+  --success-bg: #203d30;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+  color-scheme: dark;
+  background:
+    radial-gradient(ellipse at 86% 0, rgba(245, 154, 24, 0.12), transparent 30%),
+    radial-gradient(ellipse at 8% 34%, rgba(119, 43, 52, 0.2), transparent 34%),
+    #211317;
 }
 
 .admin-topbar {
@@ -14,41 +52,68 @@
   align-items: center;
   min-height: 76px;
   padding: 12px max(24px, calc((100% - var(--max)) / 2));
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid rgba(255, 250, 250, 0.1);
+  background: rgba(57, 21, 28, 0.96);
+  backdrop-filter: blur(16px);
 }
 
 .admin-brand {
-  color: var(--ink);
+  color: #fffafa;
 }
 
 .admin-back-link {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: var(--subtle);
+  color: rgba(255, 250, 250, 0.76);
   font-size: 13px;
   font-weight: 650;
 }
 
 .admin-back-link:hover {
-  color: var(--accent-dark);
+  color: var(--accent);
 }
 
 .admin-main {
   width: min(100% - 48px, 1180px);
   margin: 0 auto;
-  padding: 72px 0 100px;
+  padding: 58px 0 100px;
+}
+
+.admin-topbar .theme-toggle {
+  margin-left: auto;
 }
 
 .admin-login-card {
+  position: relative;
   width: min(100%, 470px);
   margin: 4vh auto 0;
+  overflow: hidden;
   padding: 36px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--paper);
   box-shadow: var(--shadow);
+}
+
+.admin-login-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), rgba(245, 154, 24, 0));
+  content: "";
+}
+
+.admin-body .section-label {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-login-card {
+  border-color: rgba(255, 250, 250, 0.14);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(245, 154, 24, 0.1), transparent 36%),
+    linear-gradient(145deg, #321b20, #281519);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.3);
 }
 
 .admin-login-card h1,
@@ -74,7 +139,7 @@
 .ticket-edit-form label {
   display: grid;
   gap: 7px;
-  color: #46443f;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 750;
 }
@@ -88,10 +153,11 @@
   width: 100%;
   min-height: 46px;
   padding: 11px 13px;
-  border: 1px solid #d8d6cf;
+  border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--ink);
-  background: #fbfaf8;
+  background: var(--canvas);
+  color-scheme: inherit;
 }
 
 .admin-form input:focus,
@@ -101,8 +167,28 @@
 .ticket-edit-form textarea:focus,
 .ticket-edit-form select:focus {
   border-color: var(--accent);
-  outline: 3px solid rgba(232, 72, 61, 0.16);
+  outline: 3px solid rgba(245, 154, 24, 0.18);
   outline-offset: 1px;
+}
+
+.admin-body .btn-dark {
+  color: #321b10;
+  background: var(--accent);
+}
+
+.admin-body .btn-dark:hover {
+  background: #ffb13e;
+}
+
+.admin-body .btn-light {
+  border-color: var(--line);
+  color: var(--ink);
+  background: transparent;
+}
+
+.admin-body .btn-light:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .admin-submit {
@@ -121,7 +207,7 @@
 .admin-security-note {
   margin: 24px 0 0;
   padding-top: 17px;
-  border-top: 1px solid #eeede9;
+  border-top: 1px solid var(--line);
   color: var(--subtle);
   font-size: 11px;
 }
@@ -165,12 +251,17 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
 }
 
-.admin-nav-link:hover,
-.admin-nav-link.is-active {
+.admin-nav-link:hover {
   color: var(--ink);
   background: var(--canvas);
+}
+
+.admin-nav-link.is-active {
+  color: #321b10;
+  background: var(--accent);
 }
 
 .admin-page-heading {
@@ -230,7 +321,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--paper);
-  box-shadow: 0 6px 20px rgba(24, 23, 21, 0.035);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
 .admin-summary-grid {
@@ -247,7 +338,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 6px 20px rgba(24, 23, 21, 0.035);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
 .admin-stat-card span {
@@ -447,7 +538,7 @@
   min-height: 120px;
   place-items: center;
   overflow: hidden;
-  border: 1px dashed #d2d0ca;
+  border: 1px dashed var(--line);
   border-radius: 10px;
   color: var(--subtle);
   background: var(--canvas);
@@ -552,7 +643,7 @@
   display: grid;
   flex: 1;
   gap: 7px;
-  color: #46443f;
+  color: var(--ink);
   font-size: 12px;
   font-weight: 750;
 }
@@ -561,10 +652,11 @@
   width: 100%;
   min-height: 46px;
   padding: 11px 13px;
-  border: 1px solid #d8d6cf;
+  border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--ink);
-  background: #fbfaf8;
+  background: var(--canvas);
+  color-scheme: inherit;
   font-family: Consolas, monospace;
   text-transform: uppercase;
 }
@@ -620,7 +712,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 6px 20px rgba(24, 23, 21, 0.035);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
 .admin-ticket-heading {
@@ -639,7 +731,7 @@
 .admin-ticket-id {
   padding: 5px 9px;
   border-radius: 999px;
-  color: #77746e;
+  color: var(--subtle);
   background: var(--canvas);
   font-family: Consolas, monospace;
   font-size: 10px;

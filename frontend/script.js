@@ -6,14 +6,106 @@ const ticketsById = new Map();
 let snapLoadPromise;
 let ticketSalesOpen = false;
 
-/*
-|--------------------------------------------------------------------------
-| Navigasi mobile
-|--------------------------------------------------------------------------
-*/
-
 const navToggle = document.querySelector(".nav-toggle");
 const navMenu = document.querySelector(".nav-menu");
+let sectionScrollFrame = null;
+
+function animateScrollTo(target) {
+  const scrollContainer = document.scrollingElement;
+  if (!scrollContainer) {
+    return;
+  }
+
+  if (sectionScrollFrame !== null) {
+    cancelAnimationFrame(sectionScrollFrame);
+  }
+
+  const start = scrollContainer.scrollTop;
+  const scrollMargin = Number.parseFloat(
+    window.getComputedStyle(target).scrollMarginTop
+  ) || 0;
+  const maximumScroll = scrollContainer.scrollHeight - window.innerHeight;
+  const destination = Math.max(
+    0,
+    Math.min(
+      maximumScroll,
+      start + target.getBoundingClientRect().top - scrollMargin
+    )
+  );
+  const distance = destination - start;
+
+  if (Math.abs(distance) < 1) {
+    return;
+  }
+
+  const duration = Math.min(1000, Math.max(500, Math.abs(distance) * 0.25));
+  let startTime = null;
+
+  function step(timestamp) {
+    if (startTime === null) {
+      startTime = timestamp;
+    }
+
+    const progress = Math.min((timestamp - startTime) / duration, 1);
+    const easedProgress = 1 - Math.pow(1 - progress, 3);
+    scrollContainer.scrollTop = start + distance * easedProgress;
+
+    if (progress < 1) {
+      sectionScrollFrame = requestAnimationFrame(step);
+    } else {
+      scrollContainer.scrollTop = destination;
+      sectionScrollFrame = null;
+    }
+  }
+
+  sectionScrollFrame = requestAnimationFrame(step);
+}
+
+// Reveal sections with a soft vertical slide as they enter the viewport.
+const revealTargets = document.querySelectorAll(
+  ".section:not(.hero), .ticket-section"
+);
+
+revealTargets.forEach(target => target.classList.add("reveal"));
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealTargets.forEach(target => revealObserver.observe(target));
+
+  const navLinks = Array.from(
+    document.querySelectorAll(".nav-menu a")
+  );
+  const navObserver = new IntersectionObserver(entries => {
+    const visible = entries
+      .filter(entry => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+    if (!visible) {
+      return;
+    }
+
+    navLinks.forEach(link => {
+      link.classList.toggle(
+        "active",
+        link.getAttribute("href") === `#${visible.target.id}`
+      );
+    });
+  }, { rootMargin: "-20% 0px -68% 0px", threshold: [0.05, 0.15, 0.35] });
+
+  document.querySelectorAll("main section[id], footer[id]").forEach(section => {
+    navObserver.observe(section);
+  });
+} else {
+  revealTargets.forEach(target => target.classList.add("is-visible"));
+}
 
 if (navToggle && navMenu) {
   navToggle.addEventListener("click", () => {
@@ -32,6 +124,22 @@ if (navToggle && navMenu) {
     });
   });
 }
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) {
+      return;
+    }
+
+    event.preventDefault();
+    animateScrollTo(target);
+
+    if (window.location.hash !== link.hash) {
+      window.history.pushState(null, "", link.hash);
+    }
+  });
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -168,6 +276,13 @@ function formatEventDate(value, options) {
   }).format(date);
 }
 
+function setTextContent(selector, value) {
+  const element = document.querySelector(selector);
+  if (element) {
+    element.textContent = value;
+  }
+}
+
 function applyEventDetails(event) {
   const configured = Boolean(event && event.isConfigured);
   const name = configured ? event.name : "GRIT BOXING";
@@ -192,42 +307,102 @@ function applyEventDetails(event) {
       ? event.description
       : "Detail acara akan diumumkan.";
 
-  document.querySelector("#heroEventName").textContent = name;
-  document.querySelector("#heroEventDate").textContent = date;
-  document.querySelector("#heroEventTime").textContent = time;
-  document.querySelector("#heroEventLocation").textContent = location;
-  document.querySelector("#heroEventAddress").textContent = configured
-    ? "Lokasi pertandingan"
-    : "Informasi acara akan diperbarui di sini";
-  document.querySelector("#eventDate").textContent = date;
-  document.querySelector("#eventTime").textContent = time;
-  document.querySelector("#eventLocation").textContent = location;
-  document.querySelector("#eventAddress").textContent = configured
-    ? "Lokasi pertandingan"
-    : "Informasi lokasi akan diperbarui";
-  document.querySelector("#eventDescription").textContent = description;
-  document.querySelector("#eventMapLocation").textContent = configured
-    ? location
-    : "Lokasi acara akan diumumkan.";
-  document.querySelector("#ticketEventName").textContent = name;
-  document.querySelector("#checkoutEventName").textContent = name;
+  setTextContent("#heroEventName", name);
+  setTextContent("#heroEventDate", date);
+  setTextContent("#heroEventTime", time);
+  setTextContent("#heroEventLocation", location);
+  setTextContent(
+    "#heroEventAddress",
+    configured ? "Lokasi pertandingan" : "Informasi acara akan diperbarui"
+  );
+  setTextContent("#eventDate", date);
+  setTextContent("#eventTime", time);
+  setTextContent("#eventLocation", location);
+  setTextContent(
+    "#eventAddress",
+    configured ? "Lokasi pertandingan" : "Informasi lokasi akan diperbarui"
+  );
+  setTextContent("#eventDescription", description);
+  setTextContent(
+    "#eventMapLocation",
+    configured ? location : "Lokasi acara akan diumumkan."
+  );
+  setTextContent("#ticketEventName", name);
+  setTextContent("#checkoutEventName", name);
+  setTextContent(
+    "#ticketEventDate",
+    configured ? `${date} · ${time}` : "Jadwal akan diumumkan"
+  );
+  setTextContent(
+    "#ticketEventLocation",
+    configured ? location : "Lokasi akan diumumkan"
+  );
   document.title = configured ? name : "GRIT Boxing ID";
 
   const mapLink = document.querySelector("#eventMapLink");
   const mapUrl = configured ? event.mapUrl : "";
-  mapLink.hidden = !mapUrl;
-  if (mapLink.hidden) {
-    mapLink.removeAttribute("href");
-  } else {
-    mapLink.href = mapUrl;
+  if (mapLink) {
+    mapLink.hidden = !mapUrl;
+    if (mapLink.hidden) {
+      mapLink.removeAttribute("href");
+    } else {
+      mapLink.href = mapUrl;
+    }
   }
 
   ticketSalesOpen = Boolean(event && event.salesOpen);
   const notice = document.querySelector("#ticketSalesNotice");
-  notice.hidden = ticketSalesOpen;
-  notice.textContent = configured
-    ? "Penjualan tiket belum dibuka atau sudah ditutup."
-    : "Belum ada acara aktif. Penjualan tiket belum dibuka.";
+  if (notice) {
+    notice.hidden = ticketSalesOpen;
+    notice.textContent = configured
+      ? "Penjualan tiket belum dibuka atau sudah ditutup."
+      : "Belum ada acara aktif. Penjualan tiket belum dibuka.";
+  }
+}
+
+async function loadEventSummary() {
+  const errorNotice = document.querySelector("#heroLoadError");
+
+  try {
+    const response = await fetch(`${API_URL}/api/ticket-categories`);
+    if (!response.ok) {
+      throw new Error(`Server memberikan status ${response.status}`);
+    }
+
+    const result = await response.json();
+    if (!result.success || !Array.isArray(result.data)) {
+      throw new Error("Format data acara tidak sesuai.");
+    }
+
+    applyEventDetails(result.event);
+
+    const availablePrices = result.data
+      .flatMap(category => Array.isArray(category.tickets) ? category.tickets : [])
+      .filter(ticket =>
+        result.event &&
+        result.event.salesOpen &&
+        ticket.status !== "SOLD_OUT" &&
+        ticket.stock > 0
+      )
+      .map(ticket => Number(ticket.price))
+      .filter(Number.isFinite);
+
+    setTextContent(
+      "#eventStartingPrice",
+      availablePrices.length > 0
+        ? `Mulai dari ${formatRupiah(Math.min(...availablePrices))}`
+        : "Cek tiket tersedia"
+    );
+
+    if (errorNotice) {
+      errorNotice.hidden = true;
+    }
+  } catch (error) {
+    console.error("Gagal memuat informasi acara:", error);
+    if (errorNotice) {
+      errorNotice.hidden = false;
+    }
+  }
 }
 
 /*
@@ -241,6 +416,9 @@ async function loadTicketCategories() {
     document.querySelector("#ticketCategories");
 
   if (!container) {
+    if (document.querySelector("#heroEventName")) {
+      await loadEventSummary();
+    }
     return;
   }
 
@@ -300,10 +478,10 @@ async function loadTicketCategories() {
         }
       });
     });
-    document.querySelector("#eventStartingPrice").textContent =
+    setTextContent("#eventStartingPrice",
       availablePrices.length > 0
         ? `Mulai dari ${formatRupiah(Math.min(...availablePrices))}`
-        : "Belum diumumkan";
+        : "Cek tiket tersedia");
 
     container.innerHTML = result.data
       .map(category => {
@@ -551,11 +729,6 @@ if (checkoutForm) {
   });
 }
 
-/*
-|--------------------------------------------------------------------------
-| Fight card
-|--------------------------------------------------------------------------
-*/
 
 const showAllButton =
   document.querySelector("#showAll");
@@ -680,12 +853,6 @@ async function loadSiteContent() {
     }
   }
 }
-
-/*
-|--------------------------------------------------------------------------
-| Memulai pengambilan tiket
-|--------------------------------------------------------------------------
-*/
 
 loadTicketCategories();
 loadSiteContent();

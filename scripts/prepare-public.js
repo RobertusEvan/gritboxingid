@@ -8,6 +8,14 @@ const imageDirectory = path.join(rootDirectory, "images");
 
 fs.mkdirSync(publicDirectory, { recursive: true });
 
+const obsoletePublicFiles = ["contact.html"];
+for (const fileName of obsoletePublicFiles) {
+  const filePath = path.join(publicDirectory, fileName);
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+  }
+}
+
 for (const fileName of fs.readdirSync(frontendDirectory)) {
   const source = path.join(frontendDirectory, fileName);
   const destination = path.join(publicDirectory, fileName);
